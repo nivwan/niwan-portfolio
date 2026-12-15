@@ -30,6 +30,9 @@
 
 
 <script type="importmap">{"imports":{"lenis":"https://cdn.jsdelivr.net/npm/lenis@1.3.19/dist/lenis.mjs"}}</script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://nivwan.github.io/niwan-portfolio/fonts/f1.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://nivwan.github.io/niwan-portfolio/fonts/f5.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://nivwan.github.io/niwan-portfolio/fonts/f7.woff2">
 <style>@font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f1.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}@font-face{font-family:"Bebas Neue";font-weight:400;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f2.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}@font-face{font-family:"Manrope";font-weight:400;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f3.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}@font-face{font-family:"Manrope";font-weight:600;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f4.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}@font-face{font-family:"Lalezar";font-weight:400;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f5.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:"Lalezar";font-weight:400;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f6.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}@font-face{font-family:"Vazirmatn";font-weight:400;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f7.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:"Vazirmatn";font-weight:600;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f8.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:"Vazirmatn";font-weight:400;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f9.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}@font-face{font-family:"Vazirmatn";font-weight:600;font-display:swap;src:url(https://nivwan.github.io/niwan-portfolio/fonts/f10.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}#preloader{direction:ltr}
 </style>
 <link rel="preload" as="image" href="https://nivwan.github.io/niwan-portfolio/portrait.webp" fetchpriority="high">
@@ -134,8 +137,12 @@ const lenis=new Lenis({smoothWheel:true});window.lenis=lenis;
 function raf(t){lenis.raf(t);requestAnimationFrame(raf)}requestAnimationFrame(raf);
 const pre=document.querySelector("#preloader"),counter=document.querySelector("#counter");
 lenis.stop();scrollTo(0,0);
-if(reduced){pre.remove();lenis.start()}else{
- const start=performance.now();function count(now){const p=Math.min(1,(now-start)/800);counter.textContent=Math.round(p*100);if(p<1)requestAnimationFrame(count);else{pre.classList.add("labels-out");setTimeout(()=>{pre.classList.add("done");setTimeout(()=>{pre.setAttribute("aria-hidden","true");lenis.start()},660)},120)}}requestAnimationFrame(count);
+const FF={en:[["1em Anton","N"],["1em 'Bebas Neue'","N"],["400 1em Manrope","N"],["600 1em Manrope","N"]],fa:[["1em Anton","N"],["1em Lalezar","نی"],["1em Lalezar","UI"],["400 1em Vazirmatn","نی"],["400 1em Vazirmatn","UI"],["600 1em Vazirmatn","نی"]]};
+const loadFonts=l=>Promise.all(FF[l].map(([f,t])=>document.fonts.load(f,t).catch(()=>0)));
+let ready=false,startHero;const heroGo=new Promise(r=>startHero=r);
+setTimeout(()=>{const im=document.querySelector(".portrait img"),L=document.documentElement.lang;Promise.race([Promise.all([loadFonts(L),document.fonts.ready,im&&im.decode?im.decode().catch(()=>0):0]),new Promise(r=>setTimeout(r,3500))]).then(()=>{ready=true;setTimeout(()=>loadFonts(L==="fa"?"en":"fa"),1500)})},0);
+if(reduced){pre.remove();lenis.start();startHero()}else{
+ const start=performance.now();function count(now){const p=Math.min(1,(now-start)/1400,ready?1:.92);counter.textContent=Math.round(p*100);if(p<1)requestAnimationFrame(count);else{pre.classList.add("labels-out");startHero();setTimeout(()=>{pre.classList.add("done");setTimeout(()=>{pre.setAttribute("aria-hidden","true");lenis.start()},660)},120)}}requestAnimationFrame(count);
 }
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const target=document.querySelector(a.getAttribute("href"));if(target){e.preventDefault();lenis.scrollTo(target);closeMenu()}}));
 const burger=document.querySelector(".burger"),menu=document.querySelector(".mobile-menu");
@@ -143,8 +150,8 @@ function closeMenu(){burger.classList.remove("open");menu.classList.remove("open
 burger.addEventListener("click",()=>{const open=!menu.classList.contains("open");burger.classList.toggle("open",open);menu.classList.toggle("open",open);burger.setAttribute("aria-expanded",String(open))});
 const words=["DESIGN","DEVELOPMENT","CREATIVITY","INTERACTION","DIGITAL EXPERIENCE","MOTION","INNOVATION"];
 function fillMarquee(id){const el=document.getElementById(id);words.forEach(w=>{const s=document.createElement("span");s.className="marquee-word";s.textContent=w;el.append(s);const d=document.createElement("i");d.className="marquee-dot";el.append(d)})}fillMarquee("marquee-a");fillMarquee("marquee-b");
-document.querySelectorAll(".name-line").forEach((line,li)=>{const word=line.dataset.name;line.textContent="";[...word].forEach((ch,i)=>{const s=document.createElement("span");s.className="letter";s.textContent=ch;line.append(s);setTimeout(()=>s.classList.add("show"),1100+li*240+i*40)})});
-setTimeout(()=>document.querySelector("#top").classList.add("hero-ready"),1200);
+document.querySelectorAll(".name-line").forEach((line,li)=>{const word=line.dataset.name;line.textContent="";[...word].forEach((ch,i)=>{const s=document.createElement("span");s.className="letter";s.textContent=ch;line.append(s);heroGo.then(()=>setTimeout(()=>s.classList.add("show"),300+li*240+i*40))})});
+heroGo.then(()=>setTimeout(()=>document.querySelector("#top").classList.add("hero-ready"),400));
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("in-view");observer.unobserve(entry.target)}}),{threshold:0});
 document.querySelectorAll(".content,#contact").forEach(el=>observer.observe(el));
 if(matchMedia("(hover:hover) and (min-width:769px)").matches){document.querySelectorAll(".liquid-img").forEach(fig=>{const img=fig.querySelector("img,video");if(!img)return;const filter=document.getElementById("liquid-filter");const map=filter.querySelector("feDisplacementMap"),turb=filter.querySelector("feTurbulence");let frame;fig.addEventListener("mouseenter",()=>animate(1));fig.addEventListener("mouseleave",()=>animate(0));function animate(on){cancelAnimationFrame(frame);const from=Number(map.getAttribute("scale"))||1,to=on?(fig.closest(".portrait")?30:fig.closest(".voice-photo")?22:28):1;const freq=Number(turb.getAttribute("baseFrequency"))||.009,start=performance.now();function step(now){const p=Math.min(1,(now-start)/520),ease=1-Math.pow(1-p,3);map.setAttribute("scale",from+(to-from)*ease);turb.setAttribute("baseFrequency",freq+((on?.022:.009)-freq)*ease);if(p<1)frame=requestAnimationFrame(step)}frame=requestAnimationFrame(step)}})}
@@ -153,7 +160,7 @@ const $=s=>document.querySelector(s),root=document.documentElement;
 const all=document.querySelectorAll("[data-fa]");all.forEach(e=>e.dataset.en??=e.textContent);
 function setLang(l){root.lang=l;root.dir=l==="fa"?"rtl":"ltr";all.forEach(e=>e.textContent=e.dataset[l]);const b=$(".lang");b.textContent=l==="fa"?"EN":"فارسی";b.setAttribute("aria-label",l==="fa"?"Switch to English":"تغییر زبان به فارسی");burger.setAttribute("aria-label",l==="fa"?"باز کردن منو":"Open menu");try{localStorage.setItem("lang",l)}catch(e){}}
 let saved=document.documentElement.lang;if(saved!=="fa")try{saved=localStorage.getItem("lang")||"en"}catch(e){}setLang(saved);
-$(".lang").onclick=()=>{document.body.classList.add("switching");setTimeout(()=>{setLang(root.lang==="fa"?"en":"fa");document.body.classList.remove("switching")},260)};
+$(".lang").onclick=async()=>{document.body.classList.add("switching");const n=root.lang==="fa"?"en":"fa";await Promise.all([loadFonts(n),new Promise(r=>setTimeout(r,260))]);setLang(n);document.body.classList.remove("switching")};
 const link="https://wa.me/"+CONTACT.whatsapp;
 document.querySelectorAll(".inquiry").forEach(a=>a.addEventListener("click",()=>window.open(link,"_blank","noopener")));
 
